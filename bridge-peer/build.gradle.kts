@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     java
-    id("io.izzel.taboolib") version "2.0.31"
+    id("io.izzel.taboolib") version "3.0.3"
     kotlin("jvm") version "2.3.0"
 }
 
@@ -23,7 +23,7 @@ taboolib {
         debug = true
     }
     version {
-        taboolib = "6.3.0-local-dev"
+        taboolib = "6.5.0-960ed04-local-dev"
     }
 }
 

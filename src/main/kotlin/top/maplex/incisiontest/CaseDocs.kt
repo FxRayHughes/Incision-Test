@@ -188,6 +188,18 @@ object CaseDocs {
      */
     private val rules = listOf(
         prefix(
+            "overload-740-",
+            { name -> "验证同名重载场景 `${suffix(name, "overload-740-")}` 的伴生方法体与 proceed 路由（TabooLib#740）" },
+            "逐重载比对 proceed 数值与原方法计数，能区分 proceed 返回 null、落错重载、未执行原逻辑三种故障。",
+            "只覆盖单插件 ClassLoader 内的重载，跨插件同目标由 bridge-peer 用例覆盖。"
+        ),
+        prefix(
+            "gate-",
+            { name -> "验证 Incision Gate 共享场景 `${suffix(name, "gate-")}`" },
+            "直接观察 6.5 共享根，确认 Gate 不再依赖系统 ClassLoader holder 类。",
+            "只能观察当前 JVM 状态，不验证跨版本混跑。"
+        ),
+        prefix(
             "surgeon-aop-",
             { name -> "验证注解式 AOP 场景 `${suffix(name, "surgeon-aop-")}` 的织入行为" },
             "贴近使用者真实写法，最适合回归注解扫描、注册和调用链。",

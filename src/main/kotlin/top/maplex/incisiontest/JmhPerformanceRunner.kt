@@ -4,7 +4,6 @@ import org.openjdk.jmh.results.format.ResultFormatType
 import org.openjdk.jmh.runner.Runner
 import org.openjdk.jmh.runner.options.OptionsBuilder
 import org.openjdk.jmh.runner.options.TimeValue
-import taboolib.common.Inject
 import taboolib.common.env.RuntimeDependencies
 import taboolib.common.env.RuntimeDependency
 import taboolib.common.platform.ProxyCommandSender
@@ -24,7 +23,6 @@ import java.util.concurrent.TimeUnit
  * forks=0。它牺牲了进程级隔离，但保留了真实服务端、真实 Backend 与真实 dispatcher 调用链；矩阵
  * 通过每个服务端/Backend 单独重启进程恢复隔离。
  */
-@Inject
 @RuntimeDependencies(
     RuntimeDependency(
         value = "!org.openjdk.jmh:jmh-core:1.37",

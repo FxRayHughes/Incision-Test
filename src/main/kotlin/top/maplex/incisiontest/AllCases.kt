@@ -84,6 +84,9 @@ import top.maplex.incisiontest.cases.AdyeshachIntegrationTests
 import top.maplex.incisiontest.cases.BackendContractCases
 import top.maplex.incisiontest.cases.PendingLoadNmsCases
 import top.maplex.incisiontest.cases.BridgePeerIntegrationCases
+import top.maplex.incisiontest.cases.OverloadBodyCases
+import top.maplex.incisiontest.cases.OverloadSurgeonCases
+import top.maplex.incisiontest.cases.SharedGateCases
 import top.maplex.incisiontest.fixture.TargetFixture
 
 private const val TARGET = "top.maplex.incisiontest.fixture.TargetFixture"
@@ -524,6 +527,19 @@ object AllCases {
         "util-read-field-on-arg" to ::testUtilReadFieldOnArg,
         "util-call-method-on-arg" to ::testUtilCallMethodOnArg,
         "util-write-field-on-arg" to ::testUtilWriteFieldOnArg,
+        // TabooLib#740 —— 同名重载伴生方法体 / 通配展开 / 共享 Gate
+        "overload-740-splice-proceed-all" to OverloadBodyCases::testSpliceProceedAll,
+        "overload-740-proceed-rewrite-args" to OverloadBodyCases::testProceedRewriteArgs,
+        "overload-740-return-and-throw" to OverloadBodyCases::testReturnTypesAndThrow,
+        "overload-740-static" to OverloadBodyCases::testStaticOverloads,
+        "overload-740-staggered-heal" to OverloadBodyCases::testStaggeredInstallAndPartialHeal,
+        "overload-740-reinstall-cycles" to OverloadBodyCases::testReinstallCycles,
+        "overload-740-wildcard-all" to OverloadBodyCases::testWildcardAllOverloads,
+        "overload-740-wildcard-return-filter" to OverloadBodyCases::testWildcardReturnFilter,
+        "overload-740-wildcard-plus-concrete" to OverloadBodyCases::testWildcardPlusConcrete,
+        "overload-740-concurrent" to OverloadBodyCases::testConcurrentProceed,
+        "overload-740-surgeon-pending-load" to OverloadSurgeonCases::testSurgeonPendingLoad,
+        "gate-shared-slot" to SharedGateCases::testSharedSlot,
         // 必须放在矩阵末尾：第二条用例会主动禁用 peer，避免影响前面的共享目标用例。
         "bridge-peer-dual-dispatch" to BridgePeerIntegrationCases::testDualDispatch,
         "bridge-peer-disable-isolation" to BridgePeerIntegrationCases::testDisableIsolation,
