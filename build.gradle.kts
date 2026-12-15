@@ -26,7 +26,7 @@ taboolib {
         debug = true
     }
     version {
-        taboolib = "6.5.0-960ed04-local-dev"
+        taboolib = project.providers.gradleProperty("taboolibVersion").get()
     }
     // relocate("top.maplex.arim","top.maplex.youerproject.arim") 工具库重定向
 }

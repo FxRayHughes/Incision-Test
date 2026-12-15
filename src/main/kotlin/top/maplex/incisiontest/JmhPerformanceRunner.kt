@@ -1,6 +1,7 @@
 package top.maplex.incisiontest
 
 import org.openjdk.jmh.results.format.ResultFormatType
+import org.openjdk.jmh.profile.GCProfiler
 import org.openjdk.jmh.runner.Runner
 import org.openjdk.jmh.runner.options.OptionsBuilder
 import org.openjdk.jmh.runner.options.TimeValue
@@ -101,6 +102,7 @@ object JmhPerformanceRunner {
                 .threads(1)
                 .forks(0)
                 .shouldFailOnError(true)
+                .addProfiler(GCProfiler::class.java)
                 .resultFormat(ResultFormatType.JSON)
                 .result(output.absolutePath)
                 .build()
