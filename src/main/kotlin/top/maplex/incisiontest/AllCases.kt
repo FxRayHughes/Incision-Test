@@ -540,6 +540,10 @@ object AllCases {
         "overload-740-concurrent" to OverloadBodyCases::testConcurrentProceed,
         "overload-740-surgeon-pending-load" to OverloadSurgeonCases::testSurgeonPendingLoad,
         "gate-shared-slot" to SharedGateCases::testSharedSlot,
+        "shared-null-once" to top.maplex.incisiontest.cases.SharedRuntimeCases::nullable,
+        "shared-operation-chain" to top.maplex.incisiontest.cases.SharedRuntimeCases::chain,
+        "shared-operation-site" to top.maplex.incisiontest.cases.SharedRuntimeCases::site,
+        "shared-operation-heal" to top.maplex.incisiontest.cases.SharedRuntimeCases::heal,
         // 必须放在矩阵末尾：第二条用例会主动禁用 peer，避免影响前面的共享目标用例。
         "bridge-peer-dual-dispatch" to BridgePeerIntegrationCases::testDualDispatch,
         "bridge-peer-disable-isolation" to BridgePeerIntegrationCases::testDisableIsolation,

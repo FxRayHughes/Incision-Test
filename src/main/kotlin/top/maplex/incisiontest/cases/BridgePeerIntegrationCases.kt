@@ -18,6 +18,35 @@ object BridgePeerIntegrationCases {
     private const val SEQUENCE_ACTIVE_PROPERTY = "incision.bridge.sequence.active"
     private const val SEQUENCE_PROPERTY = "incision.bridge.sequence"
 
+    fun testThirdDisable(): CaseResult = runCase("bridge-third-disable") { a, _ ->
+        val main = checkNotNull(enabledPeer("Incision-Test"))
+        val peer = checkNotNull(enabledPeer())
+        val third = checkNotNull(enabledPeer("Incision-Bridge-Third"))
+        val loaders = listOf(main, peer, third).map { it.javaClass.classLoader }
+        a.equal(3, loaders.distinct().size, "必须由三个独立插件加载器启动")
+        val leases = canonicalLeaseCount()
+        a.check(leases >= 3, "三插件必须分别持有租约，实际=$leases")
+        a.equal("true", System.getProperty("incision.bridge.third.enabled"), "第三插件已启动")
+        fun observe(expected: List<String>) {
+            System.setProperty(SEQUENCE_PROPERTY, "")
+            System.setProperty(SEQUENCE_ACTIVE_PROPERTY, "true")
+            try {
+                Bukkit.getMaxPlayers()
+            } finally {
+                System.setProperty(SEQUENCE_ACTIVE_PROPERTY, "false")
+            }
+            val actual = System.getProperty(SEQUENCE_PROPERTY).split(',')
+            a.equal(expected.sorted(), actual.sorted(), "同目标每插件恰好一次")
+        }
+        observe(listOf("main", "peer", "third"))
+        disablePeer(third)
+        a.equal("false", System.getProperty("incision.bridge.third.enabled"), "第三插件已经禁用")
+        a.equal(leases - 1, canonicalLeaseCount(), "第三插件仅撤销自己的租约")
+        val frozen = System.getProperty("incision.bridge.third.hits").toInt()
+        observe(listOf("main", "peer"))
+        a.equal(frozen, System.getProperty("incision.bridge.third.hits").toInt(), "第三插件卸载后不再收到回调")
+    }
+
     fun testDualDispatch(): CaseResult = runCase("bridge-peer-dual-dispatch") { asserts, _ ->
         val peer = enabledPeer()
         asserts.notNull(peer, "$PEER_NAME 必须作为独立插件启用")
@@ -66,9 +95,9 @@ object BridgePeerIntegrationCases {
     }
 
     /** 反射穿过 Bukkit Plugin 边界，避免旧版本测试 classpath 缺失现代 Namespaced 父接口。 */
-    private fun enabledPeer(): Any? {
+    private fun enabledPeer(name: String = PEER_NAME): Any? {
         val manager = Bukkit.getPluginManager()
-        val peer = manager.javaClass.getMethod("getPlugin", String::class.java).invoke(manager, PEER_NAME) ?: return null
+        val peer = manager.javaClass.getMethod("getPlugin", String::class.java).invoke(manager, name) ?: return null
         val enabled = peer.javaClass.getMethod("isEnabled").invoke(peer) as? Boolean ?: false
         return peer.takeIf { enabled }
     }
@@ -90,6 +119,12 @@ object BridgePeerIntegrationCases {
             true,
             ClassLoader.getSystemClassLoader(),
         )
-        return (bridge.getMethod("localLeaseCount").invoke(null) as Number).toInt()
+        // 6.5 的多个插件可共用一个 dispatcher。只在旧版 Bridge 没有插件级计数时使用旧接口。
+        val count = try {
+            bridge.getMethod("pluginLeaseCount")
+        } catch (_: NoSuchMethodException) {
+            bridge.getMethod("localLeaseCount")
+        }
+        return (count.invoke(null) as Number).toInt()
     }
 }

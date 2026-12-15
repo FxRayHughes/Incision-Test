@@ -74,7 +74,10 @@ inline fun runCase(name: String, block: (Asserts, TargetFixture) -> Unit): CaseR
 object TestRunner {
 
     fun runAll(sender: ProxyCommandSender) {
-        val cases = AllCases.entries
+        // 明确请求三插件矩阵时才追加一例；第三插件禁用后，原 392 例按原顺序和断言执行。
+        val cases = if (java.lang.Boolean.getBoolean("incision.test.third")) {
+            listOf("bridge-third-disable" to top.maplex.incisiontest.cases.BridgePeerIntegrationCases::testThirdDisable) + AllCases.entries
+        } else AllCases.entries
         val results = cases.map { (name, fn) ->
             try {
                 fn()
@@ -82,7 +85,7 @@ object TestRunner {
                 CaseResult(name, false, "runner-error: ${t.message}", 0)
             }
         }
-        report(sender, results)
+        report(sender, results, full = true)
     }
 
     fun runOne(sender: ProxyCommandSender, name: String) {
@@ -101,7 +104,7 @@ object TestRunner {
         }
     }
 
-    private fun report(sender: ProxyCommandSender, results: List<CaseResult>) {
+    private fun report(sender: ProxyCommandSender, results: List<CaseResult>, full: Boolean = false) {
         val pass = results.count { it.applicable && it.ok }
         val fail = results.count { it.applicable && !it.ok }
         val notApplicable = results.count { !it.applicable }
@@ -120,6 +123,7 @@ object TestRunner {
                 r.detail.lines().forEach { sender.sendMessage("  $color$it") }
             }
         }
-        sender.sendMessage("§6结果: §a$pass pass §7/ §c$fail fail §7/ §e$notApplicable not-applicable §7/ §f${results.size} total")
+        val marker = if (full) "[IncisionTest:full] " else ""
+        sender.sendMessage("$marker§6结果: §a$pass pass §7/ §c$fail fail §7/ §e$notApplicable not-applicable §7/ §f${results.size} total")
     }
 }
