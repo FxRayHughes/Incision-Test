@@ -13,7 +13,7 @@ out = Path(sys.argv[1]).resolve()
 out.mkdir(exist_ok=False)
 archive = subprocess.check_output(['git', 'archive', revision], cwd=repo)
 runner = 'src/main/kotlin/top/maplex/incisiontest/JmhPerformanceRunner.kt'
-versions = {'before': '6.5.0-960ed04-local-dev', 'after': '6.5.2-ec44534-local-dev'}
+versions = {'before': '6.5.0-960ed04-local-dev', 'after': '6.5.2-6f792e4-local-dev'}
 for stage, version in versions.items():
     dest = out / stage
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:

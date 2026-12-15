@@ -17,7 +17,7 @@ parser.add_argument('--peer', type=Path)
 parser.add_argument('--backend', choices=['both', 'jvmti', 'instrumentation'], default='both')
 parser.add_argument('--port', type=int, default=25660)
 args = parser.parse_args()
-versions = {'before': '6.5.0-960ed04-local-dev', 'after': '6.5.2-ec44534-local-dev'}
+versions = {'before': '6.5.0-960ed04-local-dev', 'after': '6.5.2-6f792e4-local-dev'}
 server = args.server.resolve(strict=True)
 out = args.out.resolve()
 out.mkdir(exist_ok=False)

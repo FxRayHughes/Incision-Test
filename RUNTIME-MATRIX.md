@@ -20,7 +20,8 @@
 export JAVA_HOME="$HOME/.local/share/mise/installs/java/21"
 export JAVA_BIN="$JAVA_HOME/bin/java"
 F="${INCISION_FIXTURES:?请先指定包含测试依赖的夹具目录}"
-V=6.5.2-ec44534-local-dev
+# 从框架提交 6f792e4 执行 ./gradlew publishToMavenLocal -PdevLocal -Pversion=6.5.2
+V=6.5.2-6f792e4-local-dev
 ./gradlew build -PtaboolibVersion="$V" -PthirdFirst=false
 cp bridge-third/build/libs/bridge-third-1.0.0.jar "$F/third-last.jar"
 ./gradlew :bridge-third:clean :bridge-third:build -PtaboolibVersion="$V" -PthirdFirst=true
@@ -47,6 +48,6 @@ python3 scripts/prepare-jmh.py "$F/jmh-pair"
 python3 scripts/runtime-matrix.py jmh "$F/jmh-final" --fixtures "$F" --port 25680
 ```
 
-准备脚本从 Incision-Test `8cfa6c08f16974b62956a0d22e4ecf5963f5d83f` 解出两份独立源码，均增加相同 JMH `GCProfiler`，仅依赖版本不同：旧 `6.5.0-960ed04-local-dev`，新 `6.5.2-ec44534-local-dev`。不切分支、不覆盖现有构建，保留 `fixture.json`。版本名中的提交前缀不是脏工作树的唯一标识，必须保留实际模块 SHA-256。不要同时运行其他基准或测试服。
+准备脚本从 Incision-Test `8cfa6c08f16974b62956a0d22e4ecf5963f5d83f` 解出两份独立源码，均增加相同 JMH `GCProfiler`，仅依赖版本不同：旧 `6.5.0-960ed04-local-dev`，新 `6.5.2-6f792e4-local-dev`。不切分支、不覆盖现有构建，保留 `fixture.json`。提交前的测量使用 `6.5.2-ec44534-local-dev` 工作区产物，复现时以实际模块 SHA-256 和源码版本为准。不要同时运行其他基准或测试服。
 
 两个后端各跑全六项 `baseline`、`lead`、`leadTrail`、`predicateTrue`、`spliceProceed`、`siteInvoke`。单线程，预热 3×500ms，测量 7×500ms，`forks=0` 保证实际织入。每节点保留 `plugins/Incision-Test/jmh/<backend>.json`，比较脚本验证版本、JVM 参数、轮次、单位和项目完整性，生成 `comparison.md`。也可在已有成功结果上重跑 `node scripts/compare-jmh.mjs "$F/jmh-final"`。`gc.alloc.rate.norm` 为规范化分配量，不是存活对象或泄漏大小；后台线程、JIT 和 GC 会影响读数，单轮结果不能证明统计显著性。此前没有 GCProfiler 的 JSON 不能替代这组数据。
